@@ -1,8 +1,11 @@
 'use client';
 
 import { useState } from 'react';
+import { ReceiptText } from 'lucide-react';
 
 import type { AppTab, ExpenseDraft } from '../common/types';
+
+import { APP_NAME } from '../common/constants/app';
 
 import { AppHeader } from '../components/layout/AppHeader';
 import { BottomNavigation } from '../components/layout/BottomNavigation';
@@ -36,12 +39,19 @@ export function AppShell() {
 
   const [activeTab, setActiveTab] = useState<AppTab>('dashboard');
   const [actionError, setActionError] = useState('');
+  const [selectedMemberId, setSelectedMemberId] = useState<string | null>(null);
 
   if (loading) {
     return (
       <main className="loading-screen">
-        <span className="loader" />
-        Connecting to Supabase…
+        <span className="brand-icon loading-brand-icon">
+          <ReceiptText size={26} />
+        </span>
+        <strong className="loading-title">{APP_NAME}</strong>
+        <div className="loading-bar" role="progressbar" aria-busy="true">
+          <span />
+        </div>
+        <small>Loading your household data…</small>
       </main>
     );
   }
@@ -96,7 +106,7 @@ export function AppShell() {
 
   async function editExpense(
     id: string,
-    changes: { item: string; amount: number }
+    changes: { item: string; amount: number; expense_date?: string }
   ) {
     setActionError('');
 
@@ -154,6 +164,10 @@ export function AppShell() {
             members={members}
             onAdd={() => setActiveTab('add')}
             onHistory={() => setActiveTab('history')}
+            onMemberHistory={(memberId) => {
+              setSelectedMemberId(memberId);
+              setActiveTab('history');
+            }}
             onUpdateExpense={editExpense}
             onDeleteExpense={removeExpense}
           />
@@ -171,6 +185,8 @@ export function AppShell() {
           <HistoryView
             expenses={expenses}
             members={members}
+            memberIdFilter={selectedMemberId}
+            onClearFilter={() => setSelectedMemberId(null)}
             onDeleteMonth={removeMonth}
             onUpdateExpense={editExpense}
             onDeleteExpense={removeExpense}
